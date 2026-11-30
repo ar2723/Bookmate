@@ -3,9 +3,9 @@ package com.acorn.soso.book.controller;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,15 +31,12 @@ public class BookController {
 		return dto;
 	}
 	
+	// 모임장만 저장할 수 있다. 아니면 서비스가 403(ResponseStatusException)을 던진다.
+	// 예전의 try/catch 는 그 403까지 500 "저장 실패"로 바꿔 버려서 없앴다(저장 오류는 서비스가 로그만 남긴다).
 	@PostMapping("/test/bookUpdate")
-	public ResponseEntity<String> saveBook(@RequestBody List<BookDto> bookList) {
-	    try {
-	        BookService.saveBook(bookList);
-	        return ResponseEntity.ok("저장 성공!");
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("저장 실패");
-	    }
+	public ResponseEntity<String> saveBook(@RequestBody List<BookDto> bookList, HttpSession session) {
+		BookService.saveBook(bookList, (String) session.getAttribute("id"));
+		return ResponseEntity.ok("저장 성공!");
 	}
 
 	//책을 검색하기 위한 컨트롤러
@@ -57,7 +54,8 @@ public class BookController {
 	
 	//책 업데이트 폼 이동
 	@GetMapping("/test/bookUpdateForm")
-	public String bookUpdateForm(Model model, int group_num) {
+	public String bookUpdateForm(Model model, int group_num, HttpSession session) {
+		BookService.checkManager(group_num, (String) session.getAttribute("id"));
 		BookService.bookList(group_num, model);
 		return "test/bookUpdateForm";
 	}
@@ -65,8 +63,8 @@ public class BookController {
 	//책 삭제 기능(ajax로 삭제하기)
 	@ResponseBody
 	@PostMapping("/test/bookDelete")
-	public boolean bookDelete(int group_num, String isbn) {
-		BookService.bookDelete(isbn, group_num);
+	public boolean bookDelete(int group_num, String isbn, HttpSession session) {
+		BookService.bookDelete(isbn, group_num, (String) session.getAttribute("id"));
 		return true;
 	}
 }

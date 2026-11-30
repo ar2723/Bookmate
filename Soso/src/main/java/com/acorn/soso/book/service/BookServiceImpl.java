@@ -9,17 +9,20 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.acorn.soso.book.dao.BookDao;
 import com.acorn.soso.book.dto.BookDto;
 import com.acorn.soso.book.dto.NaverResultDto;
+import com.acorn.soso.group.dao.GroupDao;
+import com.acorn.soso.group.dto.GroupDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,6 +32,9 @@ public class BookServiceImpl implements BookService{
 	
 	@Autowired
 	private BookDao bookDao;
+
+	@Autowired
+	private GroupDao groupDao;
 
 	@Value("${naver.search.client-id}")
 	private String clientId;
@@ -95,7 +101,9 @@ public class BookServiceImpl implements BookService{
 
 	//책을 저장해보
 	@Override
-	public void saveBook(@RequestBody List<BookDto> bookList) {
+	public void saveBook(List<BookDto> bookList, String userId) {
+		// 권한 검사는 저장 전에, 아래 try 밖에서 한다(예외를 삼키면 남의 모임에 저장된다).
+		bookList.stream().map(BookDto::getGroup_num).distinct().forEach(num -> checkManager(num, userId));
 		try {
 			for (BookDto dto : bookList) {
 				bookDao.saveBook(dto);
@@ -113,11 +121,20 @@ public class BookServiceImpl implements BookService{
 	}
 
 	@Override
-	public void bookDelete(String isbn, int group_num) {
+	public void bookDelete(String isbn, int group_num, String userId) {
+		checkManager(group_num, userId);
 		BookDto dto = new BookDto();
 		dto.setIsbn(isbn);
 		dto.setGroup_num(group_num);
-		
-		bookDao.deleteBook(dto);		
+
+		bookDao.deleteBook(dto);
+	}
+
+	@Override
+	public void checkManager(int group_num, String userId) {
+		GroupDto group = groupDao.getData(group_num);
+		if (userId == null || group == null || !userId.equals(group.getManager_id())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "모임장만 책 목록을 바꿀 수 있습니다.");
+		}
 	}
 }

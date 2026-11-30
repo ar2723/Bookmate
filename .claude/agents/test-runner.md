@@ -30,11 +30,12 @@ model: sonnet
    | 변경 경로 | 실행할 테스트 |
    |---|---|
    | `pom.xml`, `application*.properties`, `db/migration/**`, `SosoApplication.java`, `support/OracleIntegrationTest.java` | **전체** (`./mvnw test`) |
-   | `security/**`, `config/WebConfig.java`, `interceptor/**`, `exception/**`, `resources/js/csrf.js`, `HomeController.java`, `SmartEditorController.java` | `AccessRulesTest,LoginTest,CsrfTest,CsrfCookieHttpTest,PasswordReauthTest,RedirectLocationHttpTest,GroupDeleteSecurityTest,UploadImageReaderTest` |
+   | `security/**`, `config/WebConfig.java`, `interceptor/**`, `exception/**`, `resources/js/csrf.js`, `HomeController.java`, `SmartEditorController.java` | `AccessRulesTest,LoginTest,CsrfTest,CsrfCookieHttpTest,PasswordReauthTest,RedirectLocationHttpTest,GroupDeleteSecurityTest,UploadImageReaderTest,BookOwnerSecurityTest` |
    | `users/**`, `users_info/**`, `UsersMapper.xml`, `UsersInfoMapper.xml` | `UsersDaoTest,LoginTest,PasswordReauthTest` |
    | `group/**`, `group_managing/**`, `Group*Mapper.xml`, `GroupFAQmapper.xml`, `JoinMapper.xml`, `JjimMapper.xml` | `GroupJoinFlowTest,GroupDeleteSecurityTest,GroupListParamTest` |
    | `support/**`(main), `mapper/support/**` | `FaqCategoryTest,AccessRulesTest` |
-   | `cafe/**`, `book/**`, `Cafe*Mapper.xml`, `BookMapper.xml`, `CommonMapper.xml`, `naverLogin/**` | `SosoApplicationTests` (전용 테스트 없음 → 보고서에 "커버리지 공백"으로 표시) |
+   | `book/**`, `BookMapper.xml` | `BookOwnerSecurityTest` |
+   | `cafe/**`, `Cafe*Mapper.xml`, `CommonMapper.xml`, `naverLogin/**` | `SosoApplicationTests` (전용 테스트 없음 → 보고서에 "커버리지 공백"으로 표시) |
    | 변경된 `src/test/**` 파일 | 그 테스트 클래스 자체 |
    | JSP 만 변경 | 단위 테스트 없음. deploy 모드 스모크에서 해당 화면을 확인 대상으로 추가하라고 메모 |
    | `docs/**`, `*.md`, `.claude/**`, `scripts/**` 만 변경 | 테스트 생략 (`scripts/smoke.sh` 가 바뀌었으면 deploy 모드에서 한 번 실행해 동작 확인) |
