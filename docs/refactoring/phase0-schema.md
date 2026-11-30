@@ -47,7 +47,7 @@
 테스트하면서 확인한 레거시 동작:
 - 가입 상태 `ISJOIN`: 0 승인, 1 대기, 2 거절, 3 탈퇴, 4 추방. 이력이 없으면 DAO가 NPE를 잡아서 -1을 돌려준다.
 - `group.getData`는 `now_people`을 조회하지 않는다.
-- `/group/list`는 `genre` 파라미터가 없으면 500(`NumberFormatException`)이 난다.
+- ~~`/group/list`는 `genre` 파라미터가 없으면 500(`NumberFormatException`)이 난다.~~ → 수정 완료(2026-11-30). `/group/list`, `/group/ajax_list` 모두 `genre`가 없거나 숫자가 아니면 전체 목록을 보여준다(운영에서 스캐너가 파라미터 없이 호출해 500이 남). 검증은 `GroupListParamTest`. 다른 화면의 `Integer.parseInt(request.getParameter(...))`(`num`, `pageNum`)는 그대로라 잘못된 값이면 여전히 500이다.
 
 ## 로컬 실행
 

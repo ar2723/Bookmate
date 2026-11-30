@@ -309,28 +309,26 @@ public class GroupController {
 	//소모임 리스트 이동
 	@GetMapping("/group/list")
 	public String list(HttpServletRequest request, Model model) {
-		String genreParam = request.getParameter("genre");
-		int genre = Integer.parseInt(genreParam);
-
-        if (genre == -1) {//가져온 값이 -1이면 전체 배열을 출력
-            service.getList(request, model);
-        } else {//아니면 가져온 숫자만큼의 배열을 출력
-        	service.getGroupsByGenre(request, model);
-        }
+		loadList(request, model);
         return "group/list";
 	}
-	
+
 	// ajax로 리스트 페이지 불러오기
 	@GetMapping("/group/ajax_list")
 	public String listajax(HttpServletRequest request, Model model) {
-		String genreParam = request.getParameter("genre");
-		int genre = Integer.parseInt(genreParam);
-
-		// 가져온 값이 -1이면 전체 배열을 출력
-        if (genre == -1) service.getList(request, model);
-		//아니면 가져온 숫자만큼의 배열을 출
-        else service.getGroupsByGenre(request, model);
+		loadList(request, model);
         return "group/ajax_list";
+	}
+
+	// genre 가 -1 이거나 없거나 숫자가 아니면 전체 목록, 아니면 해당 장르 목록.
+	// 예전에는 genre 없이 부르면 NumberFormatException 으로 500 이 났다(스캐너가 실제로 호출).
+	private void loadList(HttpServletRequest request, Model model) {
+		String genreParam = request.getParameter("genre");
+		if (genreParam != null && genreParam.matches("\\d{1,9}")) {
+			service.getGroupsByGenre(request, model);
+		} else {
+			service.getList(request, model);
+		}
 	}
 	
 	//ajax로 리스트 페이지 불러오기

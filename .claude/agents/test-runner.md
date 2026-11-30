@@ -32,7 +32,7 @@ model: sonnet
    | `pom.xml`, `application*.properties`, `db/migration/**`, `SosoApplication.java`, `support/OracleIntegrationTest.java` | **전체** (`./mvnw test`) |
    | `security/**`, `config/WebConfig.java`, `interceptor/**`, `exception/**`, `resources/js/csrf.js`, `HomeController.java`, `SmartEditorController.java` | `AccessRulesTest,LoginTest,CsrfTest,CsrfCookieHttpTest,PasswordReauthTest,RedirectLocationHttpTest,GroupDeleteSecurityTest,UploadImageReaderTest` |
    | `users/**`, `users_info/**`, `UsersMapper.xml`, `UsersInfoMapper.xml` | `UsersDaoTest,LoginTest,PasswordReauthTest` |
-   | `group/**`, `group_managing/**`, `Group*Mapper.xml`, `GroupFAQmapper.xml`, `JoinMapper.xml`, `JjimMapper.xml` | `GroupJoinFlowTest,GroupDeleteSecurityTest` |
+   | `group/**`, `group_managing/**`, `Group*Mapper.xml`, `GroupFAQmapper.xml`, `JoinMapper.xml`, `JjimMapper.xml` | `GroupJoinFlowTest,GroupDeleteSecurityTest,GroupListParamTest` |
    | `support/**`(main), `mapper/support/**` | `FaqCategoryTest,AccessRulesTest` |
    | `cafe/**`, `book/**`, `Cafe*Mapper.xml`, `BookMapper.xml`, `CommonMapper.xml`, `naverLogin/**` | `SosoApplicationTests` (전용 테스트 없음 → 보고서에 "커버리지 공백"으로 표시) |
    | 변경된 `src/test/**` 파일 | 그 테스트 클래스 자체 |
