@@ -50,8 +50,6 @@ public class SecurityConfig {
 	static final String[] PUBLIC_ACTIONS = {
 			"/users/signup", "/users/idCheck", "/users/nameCheck", "/users/pwd_find", "/users/id_find",
 			"/group/ajax_review_list",
-			// 네이버 로그인은 보류 중인 레거시 기능이라 기존 동작을 유지한다.
-			"/users/socialaccess", "/naver/**",
 	};
 
 	/** 사이트 관리자 전용 */

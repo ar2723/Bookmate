@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.acorn.soso.naverLogin.NaverService;
 import com.acorn.soso.security.LegacySession;
 import com.acorn.soso.security.UploadImageReader;
 import com.acorn.soso.users.dto.UsersDto;
@@ -35,9 +34,6 @@ public class UsersController {
 	
 	@Autowired
 	private UsersService service;
-	
-	@Autowired
-	private NaverService naverservice;
 	
 	@Autowired
 	private UploadImageReader uploadImageReader;
@@ -69,31 +65,11 @@ public class UsersController {
 	}
 	
 	//로그인 폼 요청처리
-	//네이버 로그인 위한 메소드 추가
+	// 네이버 로그인(/naver/**, /users/socialaccess)은 2026-11-30 제거했다.
+	// /users/socialaccess?id=X 가 검사 없이 세션 "id"를 바꿔 다른 회원으로 행세할 수 있었다(SocialAccessRemovedTest).
 	@GetMapping("/users/loginform")
-	public String loginForm(Model model, HttpSession session) {
-		
-		/* 네이버아이디로 인증 URL을 생성하기 위하여 naverLoginBO클래스의 getAuthorizationUrl메소드 호출 */
-		String naverAuthUrl = naverservice.getAuthorizationUrl(session);
-		
-		//https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=sE***************&
-		//redirect_uri=http%3A%2F%2F211.63.89.90%3A8090%2Flogin_project%2Fcallback&state=e68c269c-5ba9-4c31-85da-54c16c658125
-		
-		//네이버 
-		model.addAttribute("url", naverAuthUrl);
-		
+	public String loginForm() {
 		return "users/loginform";
-	}
-	
-	@GetMapping("/users/socialaccess")
-	public String socialAccess(HttpServletRequest request, HttpSession session) {
-		//파라미터를 얻어와서
-		String id = (String)request.getParameter("id");
-		//소셜로그인 여부를 업데이트 해주고
-		service.updateSocial(id);
-		//세션 영역에 id를 넣어준다.
-		session.setAttribute("id", id);
-		return "main";
 	}
 	
 	// 로그인(POST /users/login)과 로그아웃(/users/logout)은 Spring Security 가 처리한다.

@@ -91,14 +91,6 @@ public class UsersServiceImpl implements UsersService{
 		model.addAttribute("dto", dto);
 	}
 	
-	@Override
-	public UsersDto getNaver(String email) {
-		//로그인 된 아이디를 읽어온다.
-		UsersDto dto = dao.getNaver(email);
-		//view 페이지에서 필요한 정보를 서비스 페이지에서 dto로 담아준다.
-		return dto;
-	}
-
 	//비밀번호 수정
 	@Override
 	public void updateUserPwd(HttpSession session, UsersDto dto, Model model) {
@@ -295,10 +287,5 @@ public class UsersServiceImpl implements UsersService{
 		model.addAttribute("isSuccess", isValid);
 		model.addAttribute("isSocial",isSocial);
 		model.addAttribute("id", id);
-	}
-
-	@Override
-	public void updateSocial(String id) {
-		dao.UpdateSocail(id);		
 	}
 }

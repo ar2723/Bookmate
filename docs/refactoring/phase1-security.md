@@ -42,7 +42,7 @@ Phase 2에서 서비스 계층을 정리하면서 `@AuthenticationPrincipal`로 
 | 구분 | 경로 |
 |---|---|
 | 공개 (GET) | 메인, 소모임 목록/상세/FAQ 보기, 커뮤니티 읽기, 고객센터 읽기, 로그인·회원가입·계정 찾기 폼, 업로드 이미지 |
-| 공개 (모든 메서드) | 회원가입, 아이디/닉네임 중복 확인, 계정 찾기, 리뷰 목록 Ajax, 네이버 로그인(보류 중인 레거시) |
+| 공개 (모든 메서드) | 회원가입, 아이디/닉네임 중복 확인, 계정 찾기, 리뷰 목록 Ajax |
 | ADMIN | 공지/FAQ 작성·수정·삭제, 전체 문의 내역, 문의 답변 |
 | 로그인 필요 | 그 외 전부 |
 | 로그인 + 비밀번호 재확인(10분) | 회원정보 수정, 비밀번호 변경, 탈퇴 |
@@ -110,7 +110,8 @@ MockMvc의 `csrf()`는 토큰 저장소를 테스트용으로 바꿔 끼우기 �
 
 ## 남은 것
 
-- 네이버 로그인(`/users/socialaccess`)은 세션에 `id`만 넣어서 Security 인증이 되지 않는다. 기능 자체를 다시 설계할 때 OAuth2 Client로 교체한다.
+- ~~네이버 로그인(`/users/socialaccess`)은 세션에 `id`만 넣어서 Security 인증이 되지 않는다.~~ → 제거(2026-11-30). 공개 주소 `GET /users/socialaccess?id=X`가 검사 없이 세션 `id`를 X로 바꿨다. 그래서 아무 계정으로 로그인한 뒤 호출하면 레거시 코드에서 다른 회원으로 행세할 수 있었고, 비로그인으로도 X의 `social` 값을 바꿀 수 있었다. 운영에 설정이 없고 버튼도 주석 처리된 미사용 기능이라 `naverLogin` 패키지, `/naver/**`, 화면, scribejava 의존성, `getNaver`/`updateSocial`을 모두 지웠다. 운영 nginx 로그(11-16~)에 호출 기록은 없었다. 다시 만들 때는 Spring Security OAuth2 Client로 한다. 검증은 `SocialAccessRemovedTest`.
+- ~~레거시 `Integer.parseInt(request.getParameter(...))`가 번호 누락·비숫자 값에서 500~~ → `ExceptionController`가 `NumberFormatException`을 400 공통 경고 화면으로 바꾼다(2026-11-30, `BadNumberParamTest`).
 - ~~`UsersServiceImpl`이 `new BCryptPasswordEncoder()`를 직접 생성~~ → `PasswordEncoder` 빈 주입으로 교체 완료(2026-11-14). `isSamePwd`의 `BCrypt.checkpw`도 `matches`로 바꿔, 해시가 아닌 값(소셜 회원의 빈 비밀번호)이 오면 예외 대신 `false`를 돌려준다.
 - ~~**리소스 단위 권한 누락**: `/test/bookUpdate`, `/test/bookDelete`(모임 책 목록 수정)에 모임장 검사가 없어서 로그인한 사용자 누구나 다른 모임의 책 목록을 바꿀 수 있다.~~ → 수정 완료(2026-11-30). `BookService.checkManager`가 모임장(`GROUP_TB.MANAGER_ID`)이 아니거나 없는 모임이면 403을 던지고, 저장·삭제·수정 화면(`/test/bookUpdateForm`)이 모두 이를 거친다. 저장은 목록에 든 모든 `group_num`을 검사한다. 컨트롤러의 try/catch가 예외를 500으로 바꾸던 것을 없앴다. 소유자 검사를 서비스 계층에 둔 첫 사례이고, 나머지(`GroupManagingController`)는 Phase 2에서 같은 방식으로 옮긴다. 검증은 `BookOwnerSecurityTest`.
 - 기존 결함(미수정): `BookServiceImpl.saveBook`이 저장 오류를 삼켜서 실패해도 "저장 성공!"을 응답한다. 예를 들어 `link` 등이 비면 MyBatis가 null을 Oracle에 넘기지 못해(`ORA-17004`) 조용히 실패한다. 화면은 네이버 검색 결과를 모두 보내서 실제로는 드물다.

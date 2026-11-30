@@ -32,7 +32,7 @@ Java 21, Spring Boot 3.5.x. `local` 프로필은 DB 계정이 없으면 `bookmat
   - 상태를 바꾸는 엔드포인트는 모두 POST다. JSP에서는 `<a data-post href=...>` 또는 `postTo(url)`을 쓰고, 새 페이지 `<head>`에는 `resources/js/csrf.js`를 넣는다. `CsrfCookieFilter`나 `CsrfTokenRequestAttributeHandler`를 빼면 모든 POST가 403이 된다.
   - 레거시 코드는 `session.getAttribute("id")`로 로그인 사용자를 판단한다. 이 값은 Phase 2까지 `LoginSuccessHandler`가 세션에 넣고 유지한다. 로그인 후 이동 `url`은 `LegacySession.safeRedirectUrl`을 거친다.
   - 비밀번호 재확인은 `PwdAuthInterceptor`, 모임장 권한 검사는 아직 `GroupManagingController`에 있다.
-  - 네이버 로그인(`naverLogin`, `/users/socialaccess`)은 Security와 연결되지 않은 보류 레거시다.
+  - 네이버 로그인은 2026-11-30 제거했다(세션 `id`를 임의로 바꾸는 취약점). 소셜 로그인을 다시 만들면 Spring Security OAuth2 Client로 한다.
 - 업로드 파일은 `${file.location}`에 저장한다. 프로필: `local`(docker), `real`(운영, nginx 뒤 127.0.0.1), `home`/`away`(레거시).
 
 ## 테스트
