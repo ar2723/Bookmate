@@ -22,8 +22,8 @@ jobs:
         run: chmod +x mvnw
         working-directory: ./Soso
 
-      - name: Build with Maven
-        run: ./mvnw clean package -DskipTests # 테스트 제외하고 빌드
+      - name: Test and build with Maven
+        run: ./mvnw clean package # 전체 테스트(Testcontainers Oracle) 통과 시에만 war 생성, 실패하면 아래 배포 단계는 실행되지 않음
         working-directory: ./Soso
 
       # 빌드된 War 파일을 미니 PC로 전송

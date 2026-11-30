@@ -8,7 +8,7 @@
 - 저장소는 **public**이다. 시크릿은 환경변수로만 받는다(`.env.example`).
 - `Soso_Admin/`은 사용자가 로컬에서 작업 중이다. 요청 없이 건드리거나 커밋하지 않는다.
 - 문서와 커밋 메시지는 한국어로 쓰고, 커밋 제목은 `Phase N-M: ...` 또는 `fix: ...` 형식을 따른다.
-- **master push는 곧 운영 배포다**(`.github/workflows/deplow.yml`, CI는 `-DskipTests`). 사용자 확인 없이 push 하지 않고, push 전에 전체 테스트를 통과시킨다.
+- **master push는 곧 운영 배포다**(`.github/workflows/deplow.yml`, CI가 전체 테스트를 통과해야 배포된다). 사용자 확인 없이 push 하지 않고, push 전에 전체 테스트를 통과시킨다.
 - 운영 서버 확인이 필요하면 `~/app/app.log` 일부, nginx 설정 등 필요한 부분만 사용자에게 붙여 달라고 한다.
 
 ## 명령어 (`Soso/`에서, Windows는 `mvnw.cmd`)
@@ -17,7 +17,7 @@
 docker compose up -d                                        # (루트) 로컬 Oracle XE 1521, 최초 기동 1~2분
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local     # http://localhost:9000
 ./mvnw test -Dtest=LoginTest[#method]                       # Docker 필요(Testcontainers)
-./mvnw clean package -DskipTests                            # target/Soso-*.war (CI와 동일)
+./mvnw clean package -DskipTests                            # target/Soso-*.war (CI는 -DskipTests 없이 테스트까지 돈다)
 ```
 
 Java 21, Spring Boot 3.5.x. `local` 프로필은 DB 계정이 없으면 `bookmate/bookmate`를 쓰고, 업로드 폴더는 `FILE_LOCATION`으로 바꿀 수 있다. Maven 출력은 `Select-String 'Tests run:|FAIL|BUILD'`로 필터한다.
