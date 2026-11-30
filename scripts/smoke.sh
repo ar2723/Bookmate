@@ -47,7 +47,7 @@ if [ "$code" != 200 ]; then
 	if [ "$code" = 000 ]; then
 		echo "스모크: 연결 불가 ($BASE_URL). 앱이 아니라 네트워크/공유기 문제일 가능성이 높다."; exit 3
 	fi
-	echo "스모크: 앱 미기동 (/main $code, ${WAIT_TRIES}회 확인). 서버 로그 확인 필요: ssh hannoon 'tail -80 ~/app/app.log'"; exit 2
+	echo "스모크: 앱 미기동 (/main $code, ${WAIT_TRIES}회 확인). 서버 로그 확인 필요: ssh hannoon(노트북은 bookmate) 'tail -80 ~/app/app.log'"; exit 2
 fi
 [ "$i" -gt 1 ] && echo "INFO  기동 대기 $(( (i-1)*10 ))초 후 /main 200"
 
@@ -59,6 +59,10 @@ for p in /main /users/loginform "/group/list?genre=-1" /support/support_notice /
 	expect_code HEAD "$p" 200
 done
 expect_code GET /resources/js/csrf.js 200
+# genre 가 없거나 숫자가 아니어도 500 이 아니라 전체 목록(a56f2de)
+expect_code GET /group/list 200
+expect_code GET /group/ajax_list 200
+expect_code GET "/group/ajax_list?genre=abc" 200
 expect_redirect GET "$BASE_URL/" 302 "$BASE_URL/main"
 
 # 3. 비공개 페이지: 로그인 화면으로 (https 유지)

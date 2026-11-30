@@ -11,7 +11,7 @@ model: sonnet
 ## 공통 환경
 
 - 저장소 루트: `C:\Users\ar272\IdeaProjects\Acorn_Team_Project`. Maven 은 `Soso/`에서 실행한다.
-- Bash 에서 매 명령마다 `export JAVA_HOME="$HOME/.jdks/jdk-21.0.13+9"` 를 붙인다.
+- Bash 에서 매 명령마다 있는 JDK 를 골라 붙인다(집 PC `jdk-21.0.13+9`, 노트북 `ms-21.0.13.0.2`): `export JAVA_HOME="$HOME/.jdks/jdk-21.0.13+9"; [ -d "$JAVA_HOME" ] || export JAVA_HOME="$HOME/.jdks/ms-21.0.13.0.2"`
 - Maven 출력은 항상 `2>&1 | grep -E 'Tests run:|FAIL|BUILD|ERROR\]' | head -30` 로 필터한다. 실패한 테스트만 `Soso/target/surefire-reports/<클래스>.txt` 에서 필요한 부분을 읽는다.
 - `gh` 는 로그인되어 있다.
 - 운영 URL: `https://bookmate.p-e.kr`. 운영 서버 SSH 는 쓰지 않는다. 서버 로그가 필요하면 사용자에게 실행할 명령(`! ssh hannoon 'tail -80 ~/app/app.log'`)을 제안하라고 보고에 적는다.
