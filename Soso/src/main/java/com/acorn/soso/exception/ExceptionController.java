@@ -29,6 +29,16 @@ public class ExceptionController {
 		return mView;
 	}
 
+	// 레거시 코드의 Integer.parseInt(request.getParameter(...)) 가 번호 누락·비숫자 값에서 던진다.
+	// 예전에는 500 이었다. 입력 값을 그대로 보여주지 않고 공통 문구만 쓴다.
+	@ExceptionHandler(NumberFormatException.class)
+	public ModelAndView badNumber(NumberFormatException nfe) {
+		ModelAndView mView = new ModelAndView("error/info");
+		mView.addObject("exception", new InvalidRequestException("잘못된 요청입니다."));
+		mView.setStatus(HttpStatus.BAD_REQUEST);
+		return mView;
+	}
+
 	@ExceptionHandler(InvalidRequestException.class)
 	public ModelAndView invalidRequest(InvalidRequestException ire) {
 		ModelAndView mView = new ModelAndView("error/info");
