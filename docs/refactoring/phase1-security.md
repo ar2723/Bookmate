@@ -115,4 +115,5 @@ MockMvc의 `csrf()`는 토큰 저장소를 테스트용으로 바꿔 끼우기 �
 - **리소스 단위 권한 누락**: `/test/bookUpdate`, `/test/bookDelete`(모임 책 목록 수정)에 모임장 검사가 없어서 로그인한 사용자 누구나 다른 모임의 책 목록을 바꿀 수 있다. Phase 2에서 소유자 검사를 서비스 계층으로 모을 때 함께 처리한다.
 - ~~업로드 이미지 조회 3곳(`/users/images`, `/group/images`, `/editor/images`)이 파일명을 경로에 그대로 이어 붙임~~ → `security/UploadImageReader`로 모아 교체 완료(2026-11-27). 이름을 업로드 폴더 기준으로 풀어 폴더 밖이거나 없는 파일이면 404를 돌려준다(예전에는 없는 파일이 500). 저장 이름에 원래 파일명(한글 포함)이 들어가서 문자 종류는 제한하지 않고 경로만 검사한다. 스트림을 닫지 않던 문제도 함께 없어졌다. 검증은 `UploadImageReaderTest`.
 - ~~운영 업로드 폴더가 `~/.ssh/BookMate_File/upload`(SSH 설정 폴더 안)~~ → `~/bookmate/upload`(750)로 이동(2026-11-30). `real` 프로필도 `FILE_LOCATION` 환경변수로 바꿀 수 있다. 이 폴더 때문에 꺼 두었던 sshd `StrictModes`를 다시 켠다.
+- ~~운영 실행 계정이 docker 그룹(=root 상당)~~ → 제거(2026-11-30). 서버의 `~/app/start-bookmate.sh`는 `docker inspect` 대신 1521 포트 응답을 기다리고, 포트가 DB보다 먼저 열릴 수 있어 `real` 프로필에 `spring.datasource.hikari.initialization-fail-timeout=600000`(첫 연결 10분 재시도)을 넣었다. 로컬에서 DB 없이 앱을 띄운 뒤 Oracle을 켜서 기동이 이어지는 것을 확인했다. 이제 서버에서 `docker` 명령은 `sudo`가 필요하다.
 - `test/test.jsp`는 EUC-KR 인코딩의 테스트 페이지라 csrf.js 적용에서 뺐다(폼 없음). Phase 2에서 `test/` 화면 정리 시 삭제 검토.
